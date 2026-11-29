@@ -1,4 +1,4 @@
-import { createProjectPlan } from "../agents/planner";
+import { createProjectPlan } from "../agents/planner.js";
 
 export async function runProject(projectDescription) {
     console.log("Orchestrator: Starting project...\n");
