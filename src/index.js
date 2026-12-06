@@ -15,6 +15,14 @@ async function startApplication() {
         console.log("============");
 
         console.log(JSON.stringify(project.plan, null, 2));
+
+        console.log("\n Ready Tasks");
+        console.log("==========")
+
+        project.readyTasks.forEach((task) => {
+            console.log(`[${task.id}] ${task.title}`)
+        })
+
     } catch (error) {
         console.error("Planner execution failed:", error.message)
         process.exitCode = 1
