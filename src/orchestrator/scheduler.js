@@ -1,13 +1,13 @@
-export function getReadyTasks(tasks, completedTasks) {
+export function getReadyTasks(tasks, tasksStates) {
     return tasks.filter((task) => {
 
-        const notCompleted = !completedTasks.has(task.id);
+        const isPending = tasksStates.get(task.id) === "pending"
 
         const dependenciesCompleted = task.dependencies.every(
-            (dependency) => completedTasks.has(dependency)
+            (dependency) => tasksStates.get(dependency) === "completed"
         );
 
-        return notCompleted && dependenciesCompleted;
+        return isPending && dependenciesCompleted;
 
     })
 }

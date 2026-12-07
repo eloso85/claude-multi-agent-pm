@@ -1,6 +1,8 @@
 import { createProjectPlan } from "../agents/planner.js";
 import { getReadyTasks } from "./scheduler.js";
 
+import { createTaskState } from "./taskState.js";
+
 
 export async function runProject(projectDescription) {
     console.log("Orchestrator: Starting project...\n");
@@ -11,8 +13,8 @@ export async function runProject(projectDescription) {
         `Orchestrator: Received ${plan.tasks.length} tasks from Planner.\n`
     );
 
-    const completedTasks = new Set();
-    const readyTasks = getReadyTasks(plan.tasks, completedTasks);
+    const taskStates = createTaskState(plan.tasks);
+    const readyTasks = getReadyTasks(plan.tasks, taskStates);
 
     console.log(
         `Orchestrator: ${readyTasks.length} task(s) ready to execute.\n`

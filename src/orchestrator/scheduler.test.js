@@ -1,27 +1,55 @@
 import assert from "node:assert/strict";
+
 import { getReadyTasks } from "./scheduler.js";
+import { createTaskState, updateTaskState } from "./taskState.js";
 
 const tasks = [
-    { id: 1, title: "Design database", dependencies: [] },
-    { id: 2, title: "Build authentication", dependencies: [1] },
-    { id: 3, title: "Build frontend", dependencies: [1] },
-    { id: 4, title: "Integration Testing", dependencies: [2, 3] },
+    { id: 1, dependencies: [] },
+    { id: 2, dependencies: [1] },
+    { id: 3, dependencies: [1] },
+    { id: 4, dependencies: [2, 3] }
 ];
 
-const first = getReadyTasks(tasks, new Set());
+const taskStates = createTaskState(tasks);
 
-assert.deepEqual(first.map((task) => task.id), [1]);
+// Initially, only task 1 is ready.
+assert.deepEqual(
+    getReadyTasks(tasks, taskStates).map((task) => task.id),
+    [1]
+);
 
-const second = getReadyTasks(tasks, new Set([1]));
+// Running tasks must not be scheduled again.
+updateTaskState(taskStates, 1, "running");
 
-assert.deepEqual(second.map((task) => task.id), [2, 3]);
+assert.deepEqual(
+    getReadyTasks(tasks, taskStates),
+    []
+);
 
-const third = getReadyTasks(tasks, new Set([1, 2, 3]));
+// Completing task 1 unlocks tasks 2 and 3.
+updateTaskState(taskStates, 1, "completed");
 
-assert.deepEqual(third.map((task) => task.id), [4]);
+assert.deepEqual(
+    getReadyTasks(tasks, taskStates).map((task) => task.id),
+    [2, 3]
+);
 
-const fourth = getReadyTasks(tasks, new Set([1, 2, 3, 4]));
+// Failed tasks must not be scheduled again.
+updateTaskState(taskStates, 2, "failed");
 
-assert.deepEqual(fourth, []);
+assert.deepEqual(
+    getReadyTasks(tasks, taskStates).map((task) => task.id),
+    [3]
+);
 
-console.log("All scheduler test passed!")
+// Complete tasks 2 and 3.
+updateTaskState(taskStates, 2, "completed");
+updateTaskState(taskStates, 3, "completed");
+
+// Task 4 should now be ready.
+assert.deepEqual(
+    getReadyTasks(tasks, taskStates).map((task) => task.id),
+    [4]
+);
+
+console.log("All state-aware scheduler tests passed!");
