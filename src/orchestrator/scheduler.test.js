@@ -35,6 +35,8 @@ assert.deepEqual(
 );
 
 // Failed tasks must not be scheduled again.
+// Failed tasks must not be scheduled again.
+updateTaskState(taskStates, 2, "running");
 updateTaskState(taskStates, 2, "failed");
 
 assert.deepEqual(
@@ -42,13 +44,26 @@ assert.deepEqual(
     [3]
 );
 
-// Complete tasks 2 and 3.
-updateTaskState(taskStates, 2, "completed");
+// Task 4 remains blocked because task 2 failed.
+updateTaskState(taskStates, 3, "running");
 updateTaskState(taskStates, 3, "completed");
 
-// Task 4 should now be ready.
 assert.deepEqual(
-    getReadyTasks(tasks, taskStates).map((task) => task.id),
+    getReadyTasks(tasks, taskStates),
+    []
+);
+
+// Use a fresh state map to test successful completion.
+const successfulStates = createTaskState(tasks);
+
+for (const taskId of [1, 2, 3]) {
+    updateTaskState(successfulStates, taskId, "running");
+    updateTaskState(successfulStates, taskId, "completed");
+}
+
+// With dependencies 2 and 3 completed, task 4 is ready.
+assert.deepEqual(
+    getReadyTasks(tasks, successfulStates).map((task) => task.id),
     [4]
 );
 

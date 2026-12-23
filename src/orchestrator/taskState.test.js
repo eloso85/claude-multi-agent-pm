@@ -13,31 +13,51 @@ const tasks = [
 
 const taskStates = createTaskState(tasks);
 
-// All tasks should start as pending.
+// Every task starts as pending.
 assert.equal(taskStates.get(1), "pending");
 assert.equal(taskStates.get(2), "pending");
 assert.equal(taskStates.get(3), "pending");
 
-// Move task 1 into running state.
+// Valid lifecycle: pending -> running -> completed.
 updateTaskState(taskStates, 1, "running");
 assert.equal(taskStates.get(1), "running");
 
-// Mark task 1 as completed.
 updateTaskState(taskStates, 1, "completed");
 assert.equal(taskStates.get(1), "completed");
 
-// Mark task 2 as failed.
+// Valid lifecycle: pending -> running -> failed.
+updateTaskState(taskStates, 2, "running");
 updateTaskState(taskStates, 2, "failed");
 assert.equal(taskStates.get(2), "failed");
 
-// Reject invalid statuses.
+// Cannot skip directly from pending to completed.
+assert.throws(() => {
+    updateTaskState(taskStates, 3, "completed");
+}, /Invalid transition/);
+
+// Cannot restart completed tasks.
+assert.throws(() => {
+    updateTaskState(taskStates, 1, "running");
+}, /Invalid transition/);
+
+// Cannot restart failed tasks.
+assert.throws(() => {
+    updateTaskState(taskStates, 2, "running");
+}, /Invalid transition/);
+
+// Cannot use an invalid status.
 assert.throws(() => {
     updateTaskState(taskStates, 3, "unknown");
-});
+}, /Invalid transition/);
 
-// Reject unknown task IDs.
+// Cannot update a nonexistent task.
 assert.throws(() => {
     updateTaskState(taskStates, 999, "running");
-});
+}, /Unknown task ID/);
 
-console.log("All task state tests passed!");
+// Rejected transitions must not change existing state.
+assert.equal(taskStates.get(1), "completed");
+assert.equal(taskStates.get(2), "failed");
+assert.equal(taskStates.get(3), "pending");
+
+console.log("All task state transition tests passed!");

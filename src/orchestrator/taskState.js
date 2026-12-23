@@ -9,22 +9,28 @@ export function createTaskState(tasks) {
 
 }
 
-export function updateTaskState(taskStates, taskId, status) {
-    const validStatuses = [
-        "pending",
-        "running",
-        "completed",
-        "failed"
-    ]
+const allowedTransitions = {
+    pending: ["running"],
+    running: ["completed", "failed"],
+    completed: [],
+    failed: []
+}
+
+export function updateTaskState(taskStates, taskId, newStatus) {
 
     if (!taskStates.has(taskId)) {
-        throw new Error(`Unkown task ID: ${taskId}`);
+        throw new Error(`Unknown task ID: ${taskId}`)
     }
 
-    if (!validStatuses.includes(status)) {
-        throw new Error(`Invalid task status: ${status}`)
+    const currentStatus = taskStates.get(taskId);
+    const allowed = allowedTransitions[currentStatus];
+
+    if (!allowed || !allowed.includes(newStatus)) {
+        throw new Error(
+            `Invalid transition: ${currentStatus} -> ${newStatus}`
+        )
     }
 
-    taskStates.set(taskId, status)
+    taskStates.set(taskId, newStatus)
 
 }
