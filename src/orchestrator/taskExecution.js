@@ -17,3 +17,11 @@ export function claimTask(tasks, taskStates, taskId) {
     return task
 
 }
+
+export function completeTask(taskStates, taskId) {
+    updateTaskState(taskStates, taskId, "completed")
+}
+
+export function failTask(taskStates, taskId) {
+    updateTaskState(taskStates, taskId, "failed")
+}

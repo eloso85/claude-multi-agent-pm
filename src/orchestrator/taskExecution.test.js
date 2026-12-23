@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 
-import { claimTask } from "./taskExecution.js";
+import {
+    claimTask,
+    completeTask,
+    failTask
+} from "./taskExecution.js";
 import {
     createTaskState,
     updateTaskState
@@ -49,5 +53,40 @@ assert.throws(() => {
 assert.throws(() => {
     claimTask(tasks, taskStates, 1);
 }, /not ready to execute/);
+
+
+// Create independent state for outcome tests.
+const outcomeStates = createTaskState(tasks);
+
+// Test 7: Complete a running task.
+claimTask(tasks, outcomeStates, 1);
+completeTask(outcomeStates, 1);
+
+assert.equal(outcomeStates.get(1), "completed");
+
+// Test 8: Fail a running task.
+claimTask(tasks, outcomeStates, 2);
+failTask(outcomeStates, 2);
+
+assert.equal(outcomeStates.get(2), "failed");
+
+// Test 9: Cannot complete a pending task.
+assert.throws(() => {
+    completeTask(outcomeStates, 3);
+}, /Invalid transition/);
+
+// Test 10: Cannot fail a pending task.
+assert.throws(() => {
+    failTask(outcomeStates, 3);
+}, /Invalid transition/);
+
+// Test 11: Cannot complete a failed task.
+assert.throws(() => {
+    completeTask(outcomeStates, 2);
+}, /Invalid transition/);
+
+// Test 12: Rejected operations preserve task state.
+assert.equal(outcomeStates.get(2), "failed");
+assert.equal(outcomeStates.get(3), "pending");
 
 console.log("All task execution tests passed!");
